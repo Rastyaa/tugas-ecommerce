@@ -1,1 +1,402 @@
-<p>products works!</p>
+<div class="products-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1>Products</h1>
+      <nav class="breadcrumb">
+        <a routerLink="/dashboard">Dashboard</a>
+        <span class="separator">/</span>
+        <span class="current">products</span>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <button class="btn btn-secondary" (click)="exportProducts()">
+        <i class="fas fa-download"></i> Export
+      </button>
+      <button class="btn btn-primary" (click)="addProduct()">
+        <i class="fas fa-plus"></i> Add Product
+      </button>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="products-card">
+    <div class="table-header">
+      <div class="search-filter">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            placeholder="Search products..."
+            [(ngModel)]="searchTerm"
+            (input)="onSearch()"
+          />
+        </div>
+
+        <div class="filter-options">
+          <select
+            [(ngModel)]="selectedCategory"
+            (change)="applyFilters()"
+            class="filter-select"
+          >
+            <option value="All">All Categories</option>
+            <option
+              *ngFor="let category of categories.slice(1)"
+              [value]="category"
+            >
+              {{ category }}
+            </option>
+          </select>
+
+          <select
+            [(ngModel)]="itemsPerPage"
+            (change)="onItemsPerPageChange()"
+            class="filter-select"
+          >
+            <option value="5">5 per page</option>
+            <option value="10">10 per page</option>
+            <option value="25">25 per page</option>
+            <option value="50">50 per page</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-actions">
+        <button class="btn-action" (click)="refreshProducts()" title="Refresh">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+        <button
+          class="btn-action"
+          (click)="toggleColumnVisibility()"
+          title="Columns"
+        >
+          <i class="fas fa-columns"></i>
+        </button>
+        <button class="btn-action" (click)="printTable()" title="Print">
+          <i class="fas fa-print"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="table-container">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th class="checkbox-col">
+              <input
+                type="checkbox"
+                [checked]="allSelected"
+                (change)="toggleSelectAll($event)"
+              />
+            </th>
+            <th (click)="sortBy('name')" class="sortable">
+              Product Name
+              <i
+                class="fas"
+                [class.fa-sort-up]="
+                  sortField === 'name' && sortDirection === 'asc'
+                "
+                [class.fa-sort-down]="
+                  sortField === 'name' && sortDirection === 'desc'
+                "
+              ></i>
+            </th>
+            <th (click)="sortBy('category')" class="sortable">
+              Category
+              <i
+                class="fas"
+                [class.fa-sort-up]="
+                  sortField === 'category' && sortDirection === 'asc'
+                "
+                [class.fa-sort-down]="
+                  sortField === 'category' && sortDirection === 'desc'
+                "
+              ></i>
+            </th>
+            <th (click)="sortBy('price')" class="sortable">
+              Price
+              <i
+                class="fas"
+                [class.fa-sort-up]="
+                  sortField === 'price' && sortDirection === 'asc'
+                "
+                [class.fa-sort-down]="
+                  sortField === 'price' && sortDirection === 'desc'
+                "
+              ></i>
+            </th>
+            <th (click)="sortBy('stock')" class="sortable">
+              Stock
+              <i
+                class="fas"
+                [class.fa-sort-up]="
+                  sortField === 'stock' && sortDirection === 'asc'
+                "
+                [class.fa-sort-down]="
+                  sortField === 'stock' && sortDirection === 'desc'
+                "
+              ></i>
+            </th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let product of paginatedProducts">
+            <td class="checkbox-col">
+              <input
+                type="checkbox"
+                [checked]="product.selected"
+                (change)="toggleProductSelection(product)"
+              />
+            </td>
+            <td class="product-info">
+              <div class="product-image">
+                <img
+                  [src]="product.image"
+                  [alt]="product.name"
+                  (error)="
+                    product.image =
+                      'https://via.placeholder.com/48/6b7280/ffffff?text=IMG'
+                  "
+                />
+              </div>
+              <div class="product-details">
+                <h4 class="product-name">{{ product.name }}</h4>
+                <p class="product-sku">SKU: {{ product.sku }}</p>
+              </div>
+            </td>
+            <td>
+              <span class="category-badge">{{ product.category }}</span>
+            </td>
+            <td class="price-cell">
+              <strong>${{ product.price.toFixed(2) }}</strong>
+              <small *ngIf="product.oldPrice" class="old-price">
+                ${{ product.oldPrice.toFixed(2) }}
+              </small>
+            </td>
+            <td>
+              <div class="stock-info">
+                <span class="stock-amount">{{ product.stock }}</span>
+                <div class="stock-progress" *ngIf="product.stock > 0">
+                  <div
+                    class="progress-bar"
+                    [style.width.%]="getStockPercentage(product)"
+                  ></div>
+                </div>
+                <span *ngIf="product.stock === 0" class="stock-out"
+                  >Out of Stock</span
+                >
+              </div>
+            </td>
+            <td>
+              <span
+                class="status-badge"
+                [class.status-active]="product.status === 'Active'"
+                [class.status-inactive]="product.status === 'Inactive'"
+                [class.status-draft]="product.status === 'Draft'"
+              >
+                {{ product.status }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <div class="action-buttons">
+                <button
+                  class="btn-icon btn-view"
+                  title="View"
+                  (click)="viewProduct(product)"
+                >
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button
+                  class="btn-icon btn-edit"
+                  title="Edit"
+                  (click)="editProduct(product)"
+                >
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button
+                  class="btn-icon btn-delete"
+                  title="Delete"
+                  (click)="deleteProduct(product)"
+                >
+                  <i class="fas fa-trash"></i>
+                </button>
+                <div class="dropdown">
+                  <button class="btn-icon btn-more" title="More actions">
+                    <i class="fas fa-ellipsis-v"></i>
+                  </button>
+                  <div class="dropdown-menu">
+                    <a
+                      href="javascript:void(0)"
+                      (click)="duplicateProduct(product)"
+                      >Duplicate</a
+                    >
+                    <a
+                      href="javascript:void(0)"
+                      (click)="archiveProduct(product)"
+                      >Archive</a
+                    >
+                    <a
+                      href="javascript:void(0)"
+                      (click)="exportProduct(product)"
+                      >Export</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Empty State -->
+      <div *ngIf="filteredProducts.length === 0" class="empty-state">
+        <i class="fas fa-box-open"></i>
+        <h3>No products found</h3>
+        <p>
+          Try adjusting your search or filter to find what you're looking for.
+        </p>
+        <button class="btn btn-primary" (click)="addProduct()">
+          <i class="fas fa-plus"></i> Add New Product
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Footer / Pagination -->
+    <div class="table-footer">
+      <div class="footer-left">
+        <span class="selected-count">
+          {{ selectedProducts.length }} of
+          {{ filteredProducts.length }} selected
+        </span>
+        <button
+          *ngIf="selectedProducts.length > 0"
+          class="btn-bulk-action"
+          (click)="bulkDelete()"
+        >
+          <i class="fas fa-trash"></i> Delete Selected
+        </button>
+      </div>
+
+      <div class="pagination">
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === 1"
+          (click)="changePage(currentPage - 1)"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <span class="page-info">
+          Page {{ currentPage }} of {{ totalPages }}
+        </span>
+
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="changePage(currentPage + 1)"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="footer-right">
+        <span class="total-products">
+          Total: {{ filteredProducts.length }} products
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Modal (Add/Edit) -->
+  <div
+    *ngIf="showProductModal && editingProduct"
+    class="modal-overlay"
+    (click)="closeModal()"
+  >
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingProduct ? "Edit Product" : "Add New Product" }}</h2>
+        <button class="btn-close" (click)="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Product Name</label>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="editingProduct.name"
+            [value]="editingProduct?.name || 'New Product'"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>SKU</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="editingProduct.sku"
+            />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select class="form-control" [(ngModel)]="editingProduct.category">
+              <option value="Electronics">Electronics</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Furniture">Furniture</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Books">Books</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Price ($)</label>
+            <input
+              type="number"
+              class="form-control"
+              [(ngModel)]="editingProduct.price"
+              min="0"
+              step="0.01"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Stock</label>
+            <input
+              type="number"
+              class="form-control"
+              [(ngModel)]="editingProduct.stock"
+              min="0"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" [(ngModel)]="editingProduct.status">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Draft">Draft</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveProduct()">
+          {{ editingProduct ? "Update" : "Save" }} Product
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

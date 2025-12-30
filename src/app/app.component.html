@@ -1,1 +1,14 @@
 <router-outlet></router-outlet>
+<!-- app.component.html -->
+<div style="padding: 20px;">
+  <h1>E-Commerce Admin Panel</h1>
+  <nav style="margin-bottom: 20px;">
+    <a routerLink="/" style="margin-right: 15px;">Dashboard</a>
+    <a routerLink="/products" style="margin-right: 15px; font-weight: bold;">Products</a>
+    <a routerLink="/orders" style="margin-right: 15px;">Orders</a>
+    <a routerLink="/customers">Customers</a>
+  </nav>
+  
+  <!-- TAMPILKAN KOMPONEN PRODUCTS DI SINI -->
+  <app-products></app-products>
+</div>

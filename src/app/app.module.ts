@@ -39,7 +39,9 @@ import { CustomerOrdersComponent } from './website/customer-orders/customer-orde
     AppRoutingModule,
     FormsModule, // <--- Penting: agar form login bisa jalan
     HttpClientModule, // <--- Penting: agar nanti bisa ambil data dari server
+    FormsModule
   ],
+
   providers: [],
   bootstrap: [AppComponent],
 })
