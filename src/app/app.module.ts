@@ -5,18 +5,18 @@ import { HttpClientModule } from '@angular/common/http'; // Tambahan wajib untuk
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { LoginComponent } from './admin/login/login.component';
-import { LayoutComponent } from './admin/layout/layout.component';
-import { CartComponent } from './admin/cart/cart.component';
-import { CategoryComponent } from './admin/category/category.component';
-import { OrderComponent } from './admin/order/order.component';
-import { ProductsComponent } from './admin/products/products.component';
-import { CustomerComponent } from './admin/customer/customer.component';
-import { LandingComponent } from './website/landing/landing.component';
-import { CategoryProductsComponent } from './website/category-products/category-products.component';
-import { CustomerCartComponent } from './website/customer-cart/customer-cart.component';
-import { CheckoutComponent } from './website/checkout/checkout.component';
-import { CustomerOrdersComponent } from './website/customer-orders/customer-orders.component';
+import { LoginComponent } from './pages/admin/login/login.component';
+import { LayoutComponent } from './pages/admin/layout/layout.component';
+import { CartComponent } from './pages/admin/cart/cart.component';
+import { CategoryComponent } from './pages/admin/category/category.component';
+import { OrderComponent } from './pages/admin/order/order.component';
+import { ProductsComponent } from './pages/admin/products/products.component';
+import { CustomerComponent } from './pages/admin/customer/customer.component';
+import { LandingComponent } from './pages/website/landing/landing.component';
+import { CategoryProductsComponent } from './pages/website/category-products/category-products.component';
+import { CustomerCartComponent } from './pages/website/customer-cart/customer-cart.component';
+import { CheckoutComponent } from './pages/website/checkout/checkout.component';
+import { CustomerOrdersComponent } from './pages/website/customer-orders/customer-orders.component';
 
 @NgModule({
   declarations: [
