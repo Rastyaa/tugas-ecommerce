@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Observable } from 'rxjs';
 import { ProductService } from '../../../service/product/product.service';
 
 @Component({
@@ -6,14 +8,12 @@ import { ProductService } from '../../../service/product/product.service';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './category.component.html',
-  styleUrl: './category.component.css'
+  styleUrl: './category.component.css',
 })
 export class CategoryComponent {
-
   products$: Observable<any>;
-  constructor(private prodycrSrv : ProductService) {
+  constructor(private prodycrSrv: ProductService) {
     this.products$ = this.prodycrSrv.getCategory();
-   }
-   getAllCategory() {
-}
+  }
+  getAllCategory() {}
 }
