@@ -24,7 +24,6 @@ import { CustomerOrdersComponent } from './pages/website/customer-orders/custome
     LoginComponent,
     LayoutComponent,
     CartComponent,
-    CategoryComponent,
     OrderComponent,
     ProductsComponent,
     CustomerComponent,
